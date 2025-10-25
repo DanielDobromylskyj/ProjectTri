@@ -1,0 +1,71 @@
+import pygame
+
+
+class Popup:
+    def __init__(self, screen, text: str, options: list, width_percent=0.6, height_percent=0.4):
+        self.screen = screen
+
+        self.width = self.screen.get_width() * width_percent
+        self.height = self.screen.get_height() * height_percent
+
+        self.offset = self.screen.get_width() // 2 - self.width // 2, self.screen.get_height() // 2 - self.height // 2
+
+        # Title / text
+        self.font = pygame.font.SysFont('monospace', 20)
+        self.text_rect = self.font.render(text, True, (0, 0, 0))
+
+        # Options
+        self.options = options
+        self.spacing = self.width // (len(self.options) + 1)
+        longest_option = max(self.options.keys(), key=lambda key: len(key))
+        self.option_width, self.option_height = self.font.render(longest_option, True, (0, 0, 0)).get_size()
+        self.option_padding = 4
+        self.line_margin = 10
+
+        self.options_rects = [
+            self.font.render(str(option_text), True, (0, 0, 0))
+            for option_text in self.options.keys()
+        ]
+
+    def draw(self):
+        pygame.draw.rect(
+            self.screen,
+            (255, 255, 255),
+            (*self.offset, self.width, self.height),
+            border_radius=10
+        )
+
+        third_height = self.height / 3
+
+        self.screen.blit(self.text_rect, (self.screen.get_width() // 2 - self.text_rect.get_width() // 2, self.offset[1] + third_height - self.text_rect.get_height() // 2))
+
+        pygame.draw.line(
+            self.screen,
+            (30, 30, 30),
+            (self.offset[0] + self.line_margin, self.offset[1] + third_height * 2),
+            (self.offset[0] + self.width - self.line_margin, self.offset[1] + third_height * 2),
+        )
+
+        y = self.offset[1] + (self.height * (5 / 6)) - (self.option_height // 2)
+        for i, option in enumerate(self.options):
+            text_rect = self.options_rects[i]
+            x = self.offset[0] + (self.spacing * (i + 1)) - (text_rect.get_width() // 2)
+
+            pygame.draw.rect(
+                self.screen,
+                (200, 200, 200),
+                (x-self.option_padding, y-self.option_padding, self.option_width+self.option_padding*2, self.option_height+self.option_padding*2),
+                border_radius=self.option_padding
+            )
+
+            pygame.draw.rect(
+                self.screen,
+                (30, 30, 30),
+                (x-self.option_padding, y-self.option_padding, self.option_width+self.option_padding*2, self.option_height+self.option_padding*2),
+                border_radius=self.option_padding,
+                width=1
+            )
+
+            self.screen.blit(text_rect, (x, y))
+
+

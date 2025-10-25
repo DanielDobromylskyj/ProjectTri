@@ -20,6 +20,24 @@ class View:
 
         self.drawables = []
 
+    def add_drawable(self, drawable) -> int:
+        """ Adds a drawable and returns its index"""
+        self.drawables.append(drawable)
+        return len(self.drawables) - 1
+
+    def set_drawable_xy(self, drawable_index, xy):
+        parent = self.drawables[drawable_index]
+
+        dx, dy = xy[0] - parent.x, xy[1] - parent.y
+        parent.x, parent.y = xy
+
+        for child in self.drawables:
+            if child == parent:
+                continue
+
+            if child.anchor == parent:
+                self.set_drawable_xy(child, (child.x + dx, child.y + dy))
+
 
     def zoom_in(self):
         self.zoom = min(self.max_zoom, self.zoom + self.zoom_step)
