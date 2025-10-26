@@ -17,6 +17,26 @@ class App:
         self.running = False
         self.is_panning = False
 
+    def popup(self, popup):
+        self.popups.append(popup)
+
+    def new_project(self):
+        pass
+
+
+    def load_project(self):
+        def fuck_you():
+            raise NotImplementedError
+
+        self.popup(
+            Popup(
+                self.screen,
+                "Project loading is not implemented.\n(Its not important)",
+                {"Ok, My Bad": (fuck_you, ())}
+
+            )
+        )
+
     def render(self):
         self.view.render()
 
@@ -24,22 +44,25 @@ class App:
         self.screen.blit(self.view_surface, (0, 50))
 
         for popup in self.popups:
+            if not popup.open:
+                self.popups.remove(popup)
+
             popup.draw()
 
 
     def run(self):
         self.running = True
 
-        # Testing
-
-        def optionA(arg):
-            print(f"Called optionA with: {arg}")
-
-        self.popups.append(
-            Popup(self.screen, "Select An Option", {"Option A": (optionA, "AHHHHH"), "Option B": (optionA, "Jokes on u this is option B")})
+        self.popup(
+            Popup(
+                self.screen,
+                "What would you like to do?",
+                {
+                    "New": (self.new_project, ()),
+                    "Load": (self.load_project, ()),
+                }
+            )
         )
-
-        # End Testing
 
         while self.running:
             mx, my = pygame.mouse.get_pos()
@@ -48,10 +71,17 @@ class App:
                     self.running = False
 
                 if event.type == pygame.MOUSEBUTTONDOWN:
-                    if event.button == 3:
-                        if len(self.popups) == 0:
-                            if my > 50:  # Not in top bar
-                                self.is_panning = True
+                    if len(self.popups) == 0:
+                        if event.button == 3:
+                                if my > 50:  # Not in top bar
+                                    self.is_panning = True
+
+
+                    else:
+                        current_popup = self.popups[-1]
+
+                        if event.button == 1:
+                            current_popup.click(mx, my)
 
 
                 if event.type == pygame.MOUSEBUTTONUP:

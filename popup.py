@@ -12,7 +12,7 @@ class Popup:
 
         # Title / text
         self.font = pygame.font.SysFont('monospace', 20)
-        self.text_rect = self.font.render(text, True, (0, 0, 0))
+        self.text_rect = self.__render_text(text) #self.font.render(text, True, (0, 0, 0))
 
         # Options
         self.options = options
@@ -27,7 +27,28 @@ class Popup:
             for option_text in self.options.keys()
         ]
 
+        self.open = True
+
+    def __render_text(self, text):
+        lines = [
+            self.font.render(line, True, (0, 0, 0))
+            for line in text.splitlines()
+        ]
+
+        max_width = max(lines, key=lambda line: line.get_width()).get_width()
+        max_height = max(lines, key=lambda line: line.get_height()).get_height()
+
+        surface = pygame.Surface((max_width, max_height * len(lines)))
+
+
+        for i, (line) in enumerate(lines):
+            x = surface.get_width() // 2 - line.get_width() // 2
+
+
     def draw(self):
+        if not self.open:
+            return
+
         pygame.draw.rect(
             self.screen,
             (255, 255, 255),
@@ -68,4 +89,19 @@ class Popup:
 
             self.screen.blit(text_rect, (x, y))
 
+    def click(self, mx, my):
+        y = self.offset[1] + (self.height * (5 / 6)) - (self.option_height // 2)
+        for i, option in enumerate(self.options):
+            text_rect = self.options_rects[i]
+            x = self.offset[0] + (self.spacing * (i + 1)) - (text_rect.get_width() // 2)
 
+            if x - self.option_padding < mx < x + self.option_width + self.option_padding:
+                if y - self.option_padding < my < y + self.option_height + self.option_padding:
+                    func, args = self.options[option]
+
+                    if type(args) is not tuple:
+                        args = (args,)
+
+                    func(*args)
+
+                    self.open = False
