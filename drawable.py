@@ -15,7 +15,9 @@ class Drawable:
 
     def call_click(self):
         func, args, kwargs = self.click_data
-        func(*args, **kwargs)
+
+        if func is not None:
+            func(*args, **kwargs)
 
     def draw(self):
         return self.surface
@@ -32,5 +34,22 @@ class Rectangle(Drawable):
 
     def pre_generate(self):
         pygame.draw.rect(self.surface, self.colour, (0, 0, self.width, self.height), border_radius=self.border_radius)
+
+
+class Text(Drawable):
+    def __init__(self, x, y, text, fontSize, colour, **kwargs):
+        self.font = pygame.font.SysFont("monospace", fontSize)
+        self.rect = self.font.render(text, True, colour)
+
+        super().__init__(x, y , *self.rect.get_size(), **kwargs)
+
+        self.text = text
+        self.colour = colour
+
+        self.generate()
+
+    def generate(self):
+        self.rect = self.font.render(self.text, True, self.colour)
+        self.surface.blit(self.rect, (0, 0))
 
 

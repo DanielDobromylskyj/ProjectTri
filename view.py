@@ -25,6 +25,11 @@ class View:
         self.drawables.append(drawable)
         return len(self.drawables) - 1
 
+    def delete_drawable(self, drawable_index):
+        """ Removes a drawable, replaces it with a None type"""
+        self.drawables.pop(drawable_index)
+        self.drawables.insert(drawable_index, None)
+
     def set_drawable_xy(self, drawable_index, xy):
         parent = self.drawables[drawable_index]
 
@@ -32,6 +37,9 @@ class View:
         parent.x, parent.y = xy
 
         for child in self.drawables:
+            if child is None:
+                continue
+
             if child == parent:
                 continue
 
@@ -68,6 +76,9 @@ class View:
         self._draw_grid()
 
         for drawable in self.drawables:
+            if drawable is None:
+                continue
+
             self._draw_drawable(drawable)
 
     def _draw_grid(self):
